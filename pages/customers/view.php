@@ -1,0 +1,111 @@
+<?php
+require_once __DIR__ . '/../../includes/auth.php';
+require_login();
+
+$id = get_id();
+$customer = find_record('customers', $id);
+if (!$customer) {
+    flash('error', 'Customer not found.');
+    redirect('pages/customers/index.php');
+}
+
+$devices = $tickets = [];
+try {
+    $stmt = db()->prepare('SELECT d.*, COUNT(t.id) AS ticket_count
+                           FROM devices d LEFT JOIN tickets t ON t.device_id = d.id
+                           WHERE d.customer_id = ? GROUP BY d.id ORDER BY d.created_at DESC');
+    $stmt->execute([$id]);
+    $devices = $stmt->fetchAll();
+
+    $stmt = db()->prepare(ticket_list_sql() . ' WHERE c.id = ? ORDER BY t.date_received DESC');
+    $stmt->execute([$id]);
+    $tickets = $stmt->fetchAll();
+} catch (PDOException $e) {
+    log_error('Loading customer details failed', $e);
+    $loadError = 'Some details could not be loaded.';
+}
+
+$totalSpent = 0;
+foreach ($tickets as $t) {
+    if ($t['status'] === 'released') {
+        $totalSpent += (float) $t['total_cost'];
+    }
+}
+
+$pageTitle = $customer['full_name'];
+$activeNav = 'customers';
+require __DIR__ . '/../../includes/header.php';
+?>
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a href="index.php">Customers</a> / Profile</p>
+        <h1><?= e($customer['full_name']) ?></h1>
+        <p class="muted">
+            <span class="mono"><?= e($customer['phone']) ?></span>
+            <?= $customer['email'] ? ' · ' . e($customer['email']) : '' ?>
+            <?= $customer['address'] ? ' · ' . e($customer['address']) : '' ?>
+        </p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-ghost" href="form.php?id=<?= $id ?>">Edit</a>
+        <?php if (is_admin()): ?>
+            <?= delete_button('delete.php', $id, 'Delete customer ' . $customer['full_name'] . '?') ?>
+        <?php endif; ?>
+    </div>
+</div>
+
+<?php if (!empty($loadError)): ?><div class="alert alert-error"><?= e($loadError) ?></div><?php endif; ?>
+
+<section class="stat-grid stat-grid-3">
+    <div class="stat card"><span class="stat-label">Devices</span><strong class="stat-value"><?= count($devices) ?></strong></div>
+    <div class="stat card"><span class="stat-label">Tickets</span><strong class="stat-value"><?= count($tickets) ?></strong></div>
+    <div class="stat card"><span class="stat-label">Total paid</span><strong class="stat-value"><?= format_money($totalSpent) ?></strong></div>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Devices</h2>
+        <a class="btn btn-sm btn-primary" href="<?= e(url('pages/devices/form.php?customer_id=' . $id)) ?>">+ Add device</a>
+    </div>
+    <?php if (!$devices): ?>
+        <p class="empty">No devices registered for this customer.</p>
+    <?php else: ?>
+        <div class="device-grid">
+            <?php foreach ($devices as $d): ?>
+                <div class="device-card">
+                    <span class="device-type"><?= e($d['device_type']) ?></span>
+                    <strong><?= e($d['brand'] . ' ' . $d['model']) ?></strong>
+                    <small class="mono muted"><?= $d['serial_number'] ? 'S/N ' . e($d['serial_number']) : 'No serial' ?></small>
+                    <small class="muted"><?= (int) $d['ticket_count'] ?> ticket(s)</small>
+                    <a class="btn btn-sm btn-ghost" href="<?= e(url('pages/tickets/form.php?device_id=' . $d['id'])) ?>">New ticket</a>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
+
+<section class="card">
+    <h2>Service history</h2>
+    <?php if (!$tickets): ?>
+        <p class="empty">No repairs yet.</p>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Ticket</th><th>Device</th><th>Service</th><th>Status</th><th>Received</th><th class="num">Cost</th></tr></thead>
+                <tbody>
+                <?php foreach ($tickets as $t): ?>
+                    <tr>
+                        <td><a class="code-tag" href="<?= e(url('pages/tickets/view.php?id=' . $t['id'])) ?>"><?= e($t['ticket_code']) ?></a></td>
+                        <td><?= e($t['brand'] . ' ' . $t['model']) ?></td>
+                        <td><?= e($t['service_name']) ?></td>
+                        <td><?= status_badge($t['status']) ?></td>
+                        <td><?= format_date($t['date_received']) ?></td>
+                        <td class="num"><?= format_money($t['total_cost']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+<?php require __DIR__ . '/../../includes/footer.php'; ?>

@@ -1,0 +1,128 @@
+# CSMS — Computer Service Management System
+
+A PHP + MySQL web app for a computer repair shop. It records customers and their devices, tracks every repair ticket from intake to pickup, assigns technicians, and keeps a progress log for each job.
+
+# CSMS — MEMBERS
+Tamparong, Joshua Ralph
+Maudo, Rexter
+Obas, Daryl
+Avanzado, Joemhay
+Dela Cruz, Karl Malone
+
+---
+
+## Setup (fresh XAMPP)
+
+1. Copy the `csms_ws101` folder into `C:\xampp\htdocs\`.
+2. Open the XAMPP Control Panel and start **Apache** and **MySQL**.
+3. Go to `http://localhost/phpmyadmin`, click **Import**, choose `database/csms_ws101.sql`, then click **Go**.
+   This creates the `csms_ws101_db` database with sample data.
+4. Open `http://localhost/csms_ws101/`.
+
+The site address is detected automatically, so renaming the folder works.
+The database login (`root`, no password) is the default in `config/database.php`.
+
+**Already imported the old database?** Import `database/upgrade_v2.sql` into `csms_ws101_db` instead. It adds the new tables and keeps your data.
+
+**Putting it online:** see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Test accounts
+
+| Role       | Username | Password  |
+|------------|----------|-----------|
+| Admin      | `admin`  | `Admin@123` |
+| Technician | `joshua`  | `Tech@123`  |
+| Technician | `rexter`  | `Tech@123`  |
+
+New accounts from the Register page are technicians and stay **pending** until an admin clicks **Approve** on the Users page.
+
+## Features
+
+- **Tickets:** create, edit, search and filter by status, priority or "assigned to me". Each ticket gets a code like `CS-261121-9F2A`.
+- **Progress log:** status changes and notes are saved together, so every ticket has a timeline.
+- **Customers and devices:** one customer has many devices, and each device can have many tickets.
+- **Service catalog:** prices are filled in automatically when a ticket is created.
+- **Dashboard:** open, overdue, customer and monthly revenue counts, a repair pipeline, and a work queue.
+- **Roles:** admins manage users and services, delete records, export CSV and view the activity log. Technicians handle the daily repair work.
+- **Proof of completion:** technicians upload photos (JPG, PNG, WEBP, up to 5 MB) or videos (MP4, WEBM, MOV, up to 25 MB) of the finished repair. Files are stored privately in `uploads/proofs/` and shown only to logged-in staff.
+- **Safeguards:**
+  - A ticket cannot be marked **Ready for Pickup** or **Released** without at least one proof file, and its last proof cannot be removed.
+  - Only the assigned technician (or an admin) can update a ticket. Unassigned tickets have an **Assign to me** button.
+  - Released and cancelled tickets are locked for technicians, and cancelling requires a reason.
+  - 5 wrong passwords lock that username or IP for 15 minutes.
+  - Sessions end after 30 minutes of inactivity.
+  - Disabling an account signs that user out on their next click.
+- **Profile:** edit your details, upload a photo, change your password.
+- **Preferences:** light/dark theme and "remember my username" are saved in cookies.
+
+## Access by role
+
+| Action                                                        | Admin | Technician |
+|---------------------------------------------------------------|:-----:|:----------:|
+| View tickets, customers, devices; create tickets                | ✔ |     | ✔ |
+| Update status, upload proof, edit a ticket                      | ✔ any |     | ✔ only assigned to them |
+| Change released / cancelled tickets                             | ✔ |     | ✖ |
+| Approve or disable accounts                                     | ✔ |     | ✖ |
+| View services                                                   | ✔ |     | ✔ |
+| Add/edit/delete services                                        | ✔ |     | ✖ |
+| Delete tickets, customers, devices                              | ✔ |     | ✖ |
+| Manage users, activity log, CSV export                          | ✔ |     | ✖ |
+
+## Folder structure
+
+```
+csms_ws101/
+├── index.php              landing page
+├── config/database.php    DB credentials, app settings, PDO connection
+├── includes/
+│   ├── auth.php           session start, login and role checks (included by every page)
+│   ├── functions.php      reusable helpers (validation, forms, logging, uploads, DB)
+│   ├── header.php / footer.php / auth_panel.php
+├── pages/
+│   ├── login.php  register.php  logout.php  dashboard.php  profile.php  theme.php  activity.php
+│   ├── tickets/    index, form, view, delete, export, proofs (upload/remove), media (private file streaming)
+│   ├── customers/  index, form, view, delete
+│   ├── devices/    index, form, delete
+│   ├── services/   index, form, delete
+│   └── users/      index, edit, toggle (approve/disable), delete
+├── assets/css/style.css   assets/js/app.js
+├── uploads/               profile photos; proofs/ holds proof photos and videos (blocked from direct access)
+├── logs/                  error.log, activity.log
+├── database/csms_ws101.sql   upgrade_v2.sql
+├── config/local.example.php  template for online hosting settings
+└── docs/TEST_CASES.md  DEPLOYMENT.md
+```
+
+`form.php` in each module handles both **create** (no `?id`) and **edit** (`?id=5`).
+`delete.php` only accepts POST requests with a CSRF token and asks for confirmation first.
+
+## Database (8 tables)
+
+`users`, `customers`, `devices`, `services`, `tickets`, `ticket_notes`, `ticket_proofs`, `login_attempts`
+
+- customers 1 → N devices (`devices.customer_id`)
+- devices 1 → N tickets (`tickets.device_id`)
+- services 1 → N tickets (`tickets.service_id`)
+- users 1 → N tickets (`tickets.technician_id`, set to NULL if the user is deleted)
+- tickets 1 → N ticket_notes (cascade delete)
+- tickets 1 → N ticket_proofs (cascade delete; the files are removed too)
+
+`ON DELETE RESTRICT` prevents deleting a customer who still has devices, or a service that tickets still use. The app shows a friendly message when that happens.
+
+## Where each requirement is implemented
+
+| Requirement | Location |
+|---|---|
+| Arrays, loops, conditions | `functions.php` lookup arrays (`TICKET_STATUSES`...), `header.php` nav array, `ticket_filters()` |
+| Custom functions (20+) | `includes/functions.php`, `includes/auth.php` |
+| GET (search, filter, view by id) / POST (create, update, login, delete) | every `index.php` / `form.php` |
+| Server-side validation + sticky values | `validate()` and `form_input()` in `functions.php` |
+| Sessions / cookies | `auth.php` (`login_user`, `require_login`), `login.php` (remember username), `theme.php` (theme) |
+| File handling | `upload_image()` (profile photo), `upload_proof()` + `tickets/media.php` (proof photos/videos), `log_error()`/`log_activity()`, `tickets/export.php` (CSV) |
+| JOIN queries | `ticket_list_sql()`, `tickets/view.php`, `customers/view.php` |
+| try/catch + friendly errors + error log | every DB block; `set_exception_handler` in `auth.php`; `logs/error.log` |
+| password_hash / password_verify | `register.php`, `login.php`, `profile.php` |
+| Role-based access | `require_admin()`, `can_work_on()` in `auth.php` |
+| Prepared statements | every query that uses input |
+| Output escaping | `e()` helper (wraps `htmlspecialchars`) |
+| Session security | `session_regenerate_id()` on login, `logout_user()` destroys the session, httponly cookie, CSRF tokens |
