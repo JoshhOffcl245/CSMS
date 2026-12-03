@@ -1,0 +1,11 @@
+logs/*.log
+config/local.php
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+!uploads/proofs/
+uploads/proofs/*
+!uploads/proofs/.htaccess
+!uploads/proofs/.gitkeep
+storage/
+.DS_Store

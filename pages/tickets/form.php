@@ -33,9 +33,11 @@ if ($isEdit) {
 $deviceOptions = $serviceOptions = $servicePrices = [];
 $technicianOptions = [];
 try {
-    $rows = db()->query('SELECT d.id, d.device_type, d.brand, d.model, c.full_name
+    $stmt = db()->prepare('SELECT d.id, d.device_type, d.brand, d.model, c.full_name
                          FROM devices d INNER JOIN customers c ON c.id = d.customer_id
-                         ORDER BY c.full_name, d.brand')->fetchAll();
+                         ORDER BY c.full_name, d.brand');
+    $stmt->execute();
+    $rows = $stmt->fetchAll();
     foreach ($rows as $row) {
         $deviceOptions[$row['id']] = "{$row['full_name']} — {$row['device_type']} · {$row['brand']} {$row['model']}";
     }

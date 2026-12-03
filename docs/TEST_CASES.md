@@ -42,3 +42,4 @@ Tested on XAMPP (PHP 8.5, MariaDB 10.11) on 2026-11-21.
 | 36 | Admin disables a logged-in technician | Disable | User signed out on next click | "Your account is no longer active." | Pass |
 | 37 | 6 wrong passwords in a row | username nobody | Locked for 15 minutes | "Too many failed attempts. Try again in 15 minute(s)." | Pass |
 | 38 | Open README, SQL file or logs in the browser | /README.md, /database/csms_ws101.sql | Blocked | 403 | Pass |
+| 39 | Add or change proof by role | admin and joshua on rexter's ticket; joshua on own ticket | Admins and the assigned technician can add or change proof; other technicians blocked | Admin and assigned technician allowed; joshua on rexter's ticket blocked with "Only the assigned technician or an admin can change proof for this ticket." | Pass |

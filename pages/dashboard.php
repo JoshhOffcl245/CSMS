@@ -11,15 +11,25 @@ $myQueue = [];
 try {
     $pdo = db();
 
-    $statusCounts = $pdo->query('SELECT status, COUNT(*) FROM tickets GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $scalar = static function (string $sql) use ($pdo): mixed {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchColumn();
+    };
 
-    $stats['customers'] = (int) $pdo->query('SELECT COUNT(*) FROM customers')->fetchColumn();
-    $stats['open'] = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status IN ('pending','diagnosing','in_repair')")->fetchColumn();
-    $stats['overdue'] = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status IN ('pending','diagnosing','in_repair') AND due_date < CURDATE()")->fetchColumn();
-    $stats['revenue'] = (float) $pdo->query("SELECT COALESCE(SUM(total_cost), 0) FROM tickets
-        WHERE status = 'released' AND YEAR(released_at) = YEAR(CURDATE()) AND MONTH(released_at) = MONTH(CURDATE())")->fetchColumn();
+    $stmt = $pdo->prepare('SELECT status, COUNT(*) FROM tickets GROUP BY status');
+    $stmt->execute();
+    $statusCounts = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
-    $recentTickets = $pdo->query(ticket_list_sql() . ' ORDER BY t.created_at DESC, t.id DESC LIMIT 6')->fetchAll();
+    $stats['customers'] = (int) $scalar('SELECT COUNT(*) FROM customers');
+    $stats['open'] = (int) $scalar("SELECT COUNT(*) FROM tickets WHERE status IN ('pending','diagnosing','in_repair')");
+    $stats['overdue'] = (int) $scalar("SELECT COUNT(*) FROM tickets WHERE status IN ('pending','diagnosing','in_repair') AND due_date < CURDATE()");
+    $stats['revenue'] = (float) $scalar("SELECT COALESCE(SUM(total_cost), 0) FROM tickets
+        WHERE status = 'released' AND YEAR(released_at) = YEAR(CURDATE()) AND MONTH(released_at) = MONTH(CURDATE())");
+
+    $stmt = $pdo->prepare(ticket_list_sql() . ' ORDER BY t.created_at DESC, t.id DESC LIMIT 6');
+    $stmt->execute();
+    $recentTickets = $stmt->fetchAll();
 
     $queueWhere = is_admin() ? 't.technician_id IS NULL' : 't.technician_id = ?';
     $stmt = $pdo->prepare(ticket_list_sql() . " WHERE $queueWhere AND t.status IN ('pending','diagnosing','in_repair','ready')

@@ -44,10 +44,10 @@ New accounts from the Register page are technicians and stay **pending** until a
 - **Service catalog:** prices are filled in automatically when a ticket is created.
 - **Dashboard:** open, overdue, customer and monthly revenue counts, a repair pipeline, and a work queue.
 - **Roles:** admins manage users and services, delete records, export CSV and view the activity log. Technicians handle the daily repair work.
-- **Proof of completion:** technicians upload photos (JPG, PNG, WEBP, up to 5 MB) or videos (MP4, WEBM, MOV, up to 25 MB) of the finished repair. Files are stored privately in `uploads/proofs/` and shown only to logged-in staff.
+- **Proof of completion:** admins and the assigned technician can add or change proof — photos (JPG, PNG, WEBP, up to 5 MB) or videos (MP4, WEBM, MOV, up to 25 MB) of the finished repair. Files are stored privately in `uploads/proofs/` and shown only to logged-in staff.
 - **Safeguards:**
   - A ticket cannot be marked **Ready for Pickup** or **Released** without at least one proof file, and its last proof cannot be removed.
-  - Only the assigned technician (or an admin) can update a ticket. Unassigned tickets have an **Assign to me** button.
+  - Only the assigned technician or an admin can update a ticket or add/change its proof. Unassigned tickets have an **Assign to me** button.
   - Released and cancelled tickets are locked for technicians, and cancelling requires a reason.
   - 5 wrong passwords lock that username or IP for 15 minutes.
   - Sessions end after 30 minutes of inactivity.

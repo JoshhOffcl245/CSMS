@@ -21,7 +21,9 @@ if ($isEdit) {
 
 $customerOptions = [];
 try {
-    $customerOptions = db()->query('SELECT id, full_name FROM customers ORDER BY full_name')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $stmt = db()->prepare('SELECT id, full_name FROM customers ORDER BY full_name');
+    $stmt->execute();
+    $customerOptions = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 } catch (PDOException $e) {
     log_error('Loading customers for device form failed', $e);
     $errors['form'] = 'Customers could not be loaded. Please refresh the page.';
