@@ -37,48 +37,54 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow">Admin</p>
         <h1>Users</h1>
+        <p class="muted">Staff accounts, roles and approvals.</p>
     </div>
 </div>
 
 <form class="toolbar card" method="get">
-    <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Search name, username, email">
-    <select name="role">
+    <label class="sr-only" for="user-q">Search users</label>
+    <input id="user-q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Search name, username, email">
+    <select name="role" aria-label="Filter by role">
         <option value="">All roles</option>
         <?php foreach (ROLES as $key => $label): ?>
             <option value="<?= e($key) ?>" <?= $filters['role'] === $key ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
     </select>
-    <button class="btn" type="submit">Filter</button>
-    <?php if (implode('', $filters) !== ''): ?><a class="btn btn-ghost" href="index.php">Clear</a><?php endif; ?>
+    <button class="btn" type="submit">Apply</button>
+    <?php if (implode('', $filters) !== ''): ?><a class="btn btn-ghost" href="index.php"><?= icon('x') ?>Clear</a><?php endif; ?>
 </form>
 
 <?php if (!empty($loadError)): ?>
     <div class="alert alert-error"><?= e($loadError) ?></div>
 <?php elseif (!$users): ?>
-    <div class="card empty">No users found.</div>
+    <div class="card"><?= empty_state('search', 'No users found', 'Try a different name, username or role.', '<a class="btn btn-sm" href="index.php">Clear filters</a>') ?></div>
 <?php else: ?>
+    <p class="result-count"><?= count($users) ?> user<?= count($users) === 1 ? '' : 's' ?></p>
     <div class="table-wrap card">
-        <table>
+        <table data-table>
             <thead><tr><th>User</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th class="num">Open jobs</th><th>Joined</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($users as $u): ?>
                 <tr>
-                    <td><span class="user-cell"><?= avatar($u, 'avatar avatar-sm') ?><?= e($u['full_name']) ?></span></td>
+                    <td><span class="user-cell"><?= avatar($u, 'avatar avatar-sm') ?><strong><?= e($u['full_name']) ?></strong></span></td>
                     <td class="mono"><?= e($u['username']) ?></td>
                     <td><?= e($u['email']) ?></td>
                     <td><span class="role role-<?= e($u['role']) ?>"><?= e(ROLES[$u['role']]) ?></span></td>
                     <td><span class="account account-<?= $u['is_active'] ? 'active' : 'pending' ?>"><?= $u['is_active'] ? 'Active' : 'Pending / Disabled' ?></span></td>
                     <td class="num"><?= (int) $u['open_tickets'] ?></td>
-                    <td><?= format_date($u['created_at']) ?></td>
+                    <td data-sort="<?= e($u['created_at']) ?>"><?= format_date($u['created_at']) ?></td>
                     <td class="row-actions">
-                        <a class="btn btn-sm btn-ghost" href="edit.php?id=<?= (int) $u['id'] ?>">Edit</a>
+                        <?= edit_link('edit.php?id=' . (int) $u['id'], 'Edit user') ?>
                         <?php if ((int) $u['id'] !== current_user()['id']): ?>
-                            <form method="post" action="toggle.php" class="inline">
+                            <form method="post" action="toggle.php" class="inline"<?= $u['is_active'] ? ' data-confirm="Disable ' . e($u['username']) . '? They will be signed out on their next click." data-confirm-action="Disable"' : '' ?>>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
-                                <button type="submit" class="btn btn-sm <?= $u['is_active'] ? 'btn-ghost' : 'btn-primary' ?>"><?= $u['is_active'] ? 'Disable' : 'Approve' ?></button>
+                                <?php if ($u['is_active']): ?>
+                                    <button type="submit" class="btn-icon btn-icon-danger" title="Disable account" aria-label="Disable account"><?= icon('user-x') ?></button>
+                                <?php else: ?>
+                                    <button type="submit" class="btn btn-sm btn-primary"><?= icon('user-check') ?>Approve</button>
+                                <?php endif; ?>
                             </form>
                             <?= delete_button('delete.php', (int) $u['id'], 'Delete user ' . $u['username'] . '? Their tickets will become unassigned.') ?>
                         <?php endif; ?>

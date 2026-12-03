@@ -15,10 +15,12 @@ try {
     redirect('pages/tickets/index.php');
 }
 
+// File handling: stream a CSV download built from the same filters as the ticket list.
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="csms_tickets_' . date('Ymd_His') . '.csv"');
 
 $out = fopen('php://output', 'w');
+// UTF-8 byte order mark so Excel shows the peso sign and accented names correctly.
 fwrite($out, "\xEF\xBB\xBF");
 fputcsv($out, ['Ticket', 'Customer', 'Phone', 'Device', 'Service', 'Technician', 'Status', 'Priority', 'Received', 'Due', 'Total Cost'], ',', '"', '');
 

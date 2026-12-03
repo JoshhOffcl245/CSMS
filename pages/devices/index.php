@@ -39,31 +39,35 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow">Units on record</p>
         <h1>Devices</h1>
+        <p class="muted">Every unit registered to a customer.</p>
     </div>
-    <div class="actions"><a class="btn btn-primary" href="form.php">+ New device</a></div>
+    <div class="actions"><a class="btn btn-primary" href="form.php"><?= icon('plus') ?>New device</a></div>
 </div>
 
 <form class="toolbar card" method="get">
-    <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Search brand, model, serial, owner">
-    <select name="type">
+    <label class="sr-only" for="device-q">Search devices</label>
+    <input id="device-q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Search brand, model, serial, owner">
+    <select name="type" aria-label="Filter by device type">
         <option value="">All types</option>
         <?php foreach (DEVICE_TYPES as $type): ?>
             <option value="<?= e($type) ?>" <?= $filters['type'] === $type ? 'selected' : '' ?>><?= e($type) ?></option>
         <?php endforeach; ?>
     </select>
-    <button class="btn" type="submit">Filter</button>
-    <?php if ($hasFilters): ?><a class="btn btn-ghost" href="index.php">Clear</a><?php endif; ?>
+    <button class="btn" type="submit">Apply</button>
+    <?php if ($hasFilters): ?><a class="btn btn-ghost" href="index.php"><?= icon('x') ?>Clear</a><?php endif; ?>
 </form>
 
 <?php if (!empty($loadError)): ?>
     <div class="alert alert-error"><?= e($loadError) ?></div>
 <?php elseif (!$devices): ?>
-    <div class="card empty"><?= $hasFilters ? 'No devices match your search.' : 'No devices yet.' ?></div>
+    <div class="card"><?= $hasFilters
+        ? empty_state('search', 'No devices match your filters', 'Try another brand, model or serial number.', '<a class="btn btn-sm" href="index.php">Clear filters</a>')
+        : empty_state('laptop', 'No devices yet', 'Register a customer\'s device to start a repair ticket.', '<a class="btn btn-primary btn-sm" href="form.php">' . icon('plus') . 'New device</a>') ?></div>
 <?php else: ?>
+    <p class="result-count"><?= count($devices) ?> device<?= count($devices) === 1 ? '' : 's' ?></p>
     <div class="table-wrap card">
-        <table>
+        <table data-table>
             <thead><tr><th>Device</th><th>Type</th><th>Serial no.</th><th>Owner</th><th class="num">Tickets</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($devices as $d): ?>
@@ -74,8 +78,8 @@ require __DIR__ . '/../../includes/header.php';
                     <td><a href="<?= e(url('pages/customers/view.php?id=' . $d['customer_id'])) ?>"><?= e($d['customer_name']) ?></a></td>
                     <td class="num"><?= (int) $d['ticket_count'] ?></td>
                     <td class="row-actions">
-                        <a class="btn btn-sm btn-ghost" href="<?= e(url('pages/tickets/form.php?device_id=' . $d['id'])) ?>">New ticket</a>
-                        <a class="btn btn-sm btn-ghost" href="form.php?id=<?= (int) $d['id'] ?>">Edit</a>
+                        <a class="btn btn-sm btn-ghost" href="<?= e(url('pages/tickets/form.php?device_id=' . $d['id'])) ?>"><?= icon('plus') ?>Ticket</a>
+                        <?= edit_link('form.php?id=' . (int) $d['id'], 'Edit device') ?>
                         <?php if (is_admin()): ?>
                             <?= delete_button('delete.php', (int) $d['id'], 'Delete device ' . $d['brand'] . ' ' . $d['model'] . '?') ?>
                         <?php endif; ?>

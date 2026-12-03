@@ -1,6 +1,8 @@
 # CSMS Test Log
 
-Tested on XAMPP (PHP 8.5, MariaDB 10.11) on 2026-11-21.
+Tested on XAMPP (PHP 8.5, MariaDB 10.11) on localhost, first on 2026-11-21.
+
+Re-tested on 2026-12-03 after the final changes: cases 1–10, 14–20, 22, 23, 25 and 38–42 were run again against `http://localhost/csms_ws101/` and all passed. The other cases were last run on 2026-11-21.
 
 | # | Test case | Input | Expected result | Actual result | Pass/Fail |
 |---|-----------|-------|-----------------|---------------|-----------|
@@ -42,3 +44,7 @@ Tested on XAMPP (PHP 8.5, MariaDB 10.11) on 2026-11-21.
 | 36 | Admin disables a logged-in technician | Disable | User signed out on next click | "Your account is no longer active." | Pass |
 | 37 | 6 wrong passwords in a row | username nobody | Locked for 15 minutes | "Too many failed attempts. Try again in 15 minute(s)." | Pass |
 | 38 | Open README, SQL file or logs in the browser | /README.md, /database/csms_ws101.sql | Blocked | 403 | Pass |
+| 39 | Technician opens the Reports page | /pages/reports.php as joshua | Blocked and redirected | "Access denied" and redirected to dashboard; attempt logged | Pass |
+| 40 | Reports with a preset range | Last 30 days | Totals and charts for that range | Range shows "Last 30 days" | Pass |
+| 41 | Reports with the end date before the start date | from 2026-12-01, to 2026-11-01 | Validation error, default range shown | "The end date cannot be before the start date." | Pass |
+| 42 | Reports with an impossible date | from 2026-02-30 | Validation error | "Enter a valid start date." | Pass |

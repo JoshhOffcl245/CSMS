@@ -53,7 +53,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Users</a> / <span class="mono"><?= e($account['username']) ?></span></p>
+        <p class="eyebrow"><a href="index.php">Users</a> <?= icon('chevron-right') ?> <span class="mono"><?= e($account['username']) ?></span></p>
         <h1>Edit user</h1>
     </div>
 </div>

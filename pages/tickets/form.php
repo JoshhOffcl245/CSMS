@@ -114,7 +114,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Tickets</a> / <?= $isEdit ? e($ticket['ticket_code']) : 'New' ?></p>
+        <p class="eyebrow"><a href="index.php">Tickets</a> <?= icon('chevron-right') ?> <?= $isEdit ? e($ticket['ticket_code']) : 'New' ?></p>
         <h1><?= e($pageTitle) ?></h1>
     </div>
 </div>
@@ -123,19 +123,45 @@ require __DIR__ . '/../../includes/header.php';
     <div class="alert alert-info">Add a customer and their device first. <a href="<?= e(url('pages/customers/form.php')) ?>">Add customer</a></div>
 <?php endif; ?>
 
-<form method="post" class="card form-card" novalidate>
+<form method="post" class="card form-card" novalidate data-prices="<?= e(json_encode(array_map('floatval', $servicePrices))) ?>">
     <?= csrf_field() ?>
     <?php if (!empty($errors['form'])): ?><div class="alert alert-error"><?= e($errors['form']) ?></div><?php endif; ?>
 
-    <div class="form-grid">
-        <?= form_select('device_id', 'Customer device', $deviceOptions, $data, $errors, 'Select a device') ?>
-        <?= form_select('service_id', 'Service', $serviceOptions, $data, $errors, 'Select a service') ?>
-        <?= form_select('technician_id', 'Assigned technician', $technicianOptions, $data, $errors, 'Unassigned') ?>
-        <?= form_select('priority', 'Priority', PRIORITIES, $data, $errors) ?>
-        <?= form_textarea('issue_description', 'Reported issue', $data, $errors, 'maxlength="1000" placeholder="What did the customer report?"') ?>
-        <?= form_input('total_cost', 'Total cost (₱) — leave blank to use service price', $data, $errors, 'number', 'step="0.01" min="0"') ?>
-        <?= form_input('date_received', 'Date received', $data, $errors, 'date') ?>
-        <?= form_input('due_date', 'Promised date (optional)', $data, $errors, 'date') ?>
+    <div class="form-section">
+        <div class="form-section-head">
+            <h2>Device &amp; issue</h2>
+            <p>Which unit came in and what the customer reported.</p>
+            <p class="section-links">Not listed? <a href="<?= e(url('pages/customers/form.php')) ?>">Add customer</a> · <a href="<?= e(url('pages/devices/form.php')) ?>">Add device</a></p>
+        </div>
+        <div class="form-grid">
+            <div class="field-wide"><?= form_select('device_id', 'Customer device', $deviceOptions, $data, $errors, 'Select a device') ?></div>
+            <?= form_textarea('issue_description', 'Reported issue', $data, $errors, 'maxlength="1000" placeholder="e.g. Laptop does not power on after a liquid spill"') ?>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-head">
+            <h2>Service &amp; assignment</h2>
+            <p>The repair to perform and who will handle it.</p>
+        </div>
+        <div class="form-grid">
+            <div class="field-wide"><?= form_select('service_id', 'Service', $serviceOptions, $data, $errors, 'Select a service') ?></div>
+            <?= form_select('technician_id', 'Assigned technician', $technicianOptions, $data, $errors, 'Unassigned') ?>
+            <?= form_select('priority', 'Priority', PRIORITIES, $data, $errors) ?>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-head">
+            <h2>Pricing &amp; schedule</h2>
+            <p>Leave the cost blank to use the service's base price.</p>
+        </div>
+        <div class="form-grid">
+            <?= form_input('total_cost', 'Total cost (₱)', $data, $errors, 'number', 'step="0.01" min="0" placeholder="Uses service price" inputmode="decimal"') ?>
+            <span class="grid-spacer" aria-hidden="true"></span>
+            <?= form_input('date_received', 'Date received', $data, $errors, 'date') ?>
+            <?= form_input('due_date', 'Promised date (optional)', $data, $errors, 'date') ?>
+        </div>
     </div>
 
     <div class="form-actions">

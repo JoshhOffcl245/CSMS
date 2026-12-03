@@ -29,31 +29,34 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow">Price list</p>
         <h1>Services</h1>
+        <p class="muted">Repair services and their base prices.</p>
     </div>
     <?php if (is_admin()): ?>
-        <div class="actions"><a class="btn btn-primary" href="form.php">+ New service</a></div>
+        <div class="actions"><a class="btn btn-primary" href="form.php"><?= icon('plus') ?>New service</a></div>
     <?php endif; ?>
 </div>
 
 <form class="toolbar card" method="get">
-    <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search services">
+    <label class="sr-only" for="service-q">Search services</label>
+    <input id="service-q" type="search" name="q" value="<?= e($q) ?>" placeholder="Search services">
     <button class="btn" type="submit">Search</button>
-    <?php if ($q !== ''): ?><a class="btn btn-ghost" href="index.php">Clear</a><?php endif; ?>
+    <?php if ($q !== ''): ?><a class="btn btn-ghost" href="index.php"><?= icon('x') ?>Clear</a><?php endif; ?>
 </form>
 
 <?php if (!empty($loadError)): ?>
     <div class="alert alert-error"><?= e($loadError) ?></div>
 <?php elseif (!$services): ?>
-    <div class="card empty">No services found.</div>
+    <div class="card"><?= $q !== ''
+        ? empty_state('search', 'No services match "' . $q . '"', 'Try a shorter search term.', '<a class="btn btn-sm" href="index.php">Clear search</a>')
+        : empty_state('wrench', 'No services yet', is_admin() ? 'Add the repairs your shop offers so tickets can be priced.' : 'An admin has not added any services yet.', is_admin() ? '<a class="btn btn-primary btn-sm" href="form.php">' . icon('plus') . 'New service</a>' : '') ?></div>
 <?php else: ?>
     <div class="service-grid">
         <?php foreach ($services as $s): ?>
             <article class="card service-card<?= $s['is_active'] ? '' : ' is-inactive' ?>">
                 <div class="service-top">
                     <h3><?= e($s['service_name']) ?></h3>
-                    <?php if (!$s['is_active']): ?><span class="badge badge-cancelled">Inactive</span><?php endif; ?>
+                    <?php if (!$s['is_active']): ?><span class="badge">Inactive</span><?php endif; ?>
                 </div>
                 <p class="muted"><?= $s['description'] ? e($s['description']) : 'No description.' ?></p>
                 <div class="service-foot">
@@ -62,7 +65,7 @@ require __DIR__ . '/../../includes/header.php';
                 </div>
                 <?php if (is_admin()): ?>
                     <div class="row-actions">
-                        <a class="btn btn-sm btn-ghost" href="form.php?id=<?= (int) $s['id'] ?>">Edit</a>
+                        <?= edit_link('form.php?id=' . (int) $s['id'], 'Edit service') ?>
                         <?= delete_button('delete.php', (int) $s['id'], 'Delete service "' . $s['service_name'] . '"?') ?>
                     </div>
                 <?php endif; ?>

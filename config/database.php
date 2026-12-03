@@ -1,4 +1,6 @@
 <?php
+// Central configuration and the single database connection used by the whole app.
+// Values come from config/local.php if it exists (online hosting), otherwise the XAMPP defaults below.
 function config_value(string $key, string $default): string
 {
     static $local = null;
@@ -44,6 +46,8 @@ define('LOGIN_LOCK_MINUTES', 15);
 
 date_default_timezone_set('Asia/Manila');
 
+// Returns one shared PDO connection. Errors throw exceptions, results come back as associative arrays,
+// and real prepared statements are used (EMULATE_PREPARES off).
 function db(): PDO
 {
     static $pdo = null;

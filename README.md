@@ -3,20 +3,25 @@
 A PHP + MySQL web app for a computer repair shop. It records customers and their devices, tracks every repair ticket from intake to pickup, assigns technicians, and keeps a progress log for each job.
 
 # CSMS — MEMBERS
-Tamparong, Joshua Ralph
-Maudo, Rexter
-Obas, Daryl
-Avanzado, Joemhay
-Dela Cruz, Karl Malone
+1. Tamparong, Joshua Ralph
+2. Maudo, Rexter
+3. Obas, Daryl
+4. Avanzado, Joemhay
+5. Dela Cruz, Karl Malone
 
 ---
+
+## Credits
+
+The logo and interface icons are from [Lucide](https://lucide.dev) (the logo is [`monitor-cog`](https://lucide.dev/icons/monitor-cog)), used under the ISC License. The license text is in `assets/images/LICENSE-lucide.txt`.
 
 ## Setup (fresh XAMPP)
 
 1. Copy the `csms_ws101` folder into `C:\xampp\htdocs\`.
 2. Open the XAMPP Control Panel and start **Apache** and **MySQL**.
 3. Go to `http://localhost/phpmyadmin`, click **Import**, choose `database/csms_ws101.sql`, then click **Go**.
-   This creates the `csms_ws101_db` database with sample data.
+   You do not need to create or select a database first: the file creates `csms_ws101_db` and loads the sample data.
+   Importing it again resets the database to the sample data.
 4. Open `http://localhost/csms_ws101/`.
 
 The site address is detected automatically, so renaming the folder works.
@@ -44,6 +49,7 @@ New accounts from the Register page are technicians and stay **pending** until a
 - **Service catalog:** prices are filled in automatically when a ticket is created.
 - **Dashboard:** open, overdue, customer and monthly revenue counts, a repair pipeline, and a work queue.
 - **Roles:** admins manage users and services, delete records, export CSV and view the activity log. Technicians handle the daily repair work.
+- **Reports (admin):** pick a date range (last 30 days, last 6 months, this year or custom) to see tickets received, repairs completed, revenue, average turnaround, monthly charts, technician performance, top services and device types. The page can be printed.
 - **Proof of completion:** technicians upload photos (JPG, PNG, WEBP, up to 5 MB) or videos (MP4, WEBM, MOV, up to 25 MB) of the finished repair. Files are stored privately in `uploads/proofs/` and shown only to logged-in staff.
 - **Safeguards:**
   - A ticket cannot be marked **Ready for Pickup** or **Released** without at least one proof file, and its last proof cannot be removed.
@@ -57,16 +63,16 @@ New accounts from the Register page are technicians and stay **pending** until a
 
 ## Access by role
 
-| Action                                                        | Admin | Technician |
-|---------------------------------------------------------------|:-----:|:----------:|
-| View tickets, customers, devices; create tickets                | ✔ |     | ✔ |
-| Update status, upload proof, edit a ticket                      | ✔ any |     | ✔ only assigned to them |
-| Change released / cancelled tickets                             | ✔ |     | ✖ |
-| Approve or disable accounts                                     | ✔ |     | ✖ |
-| View services                                                   | ✔ |     | ✔ |
-| Add/edit/delete services                                        | ✔ |     | ✖ |
-| Delete tickets, customers, devices                              | ✔ |     | ✖ |
-| Manage users, activity log, CSV export                          | ✔ |     | ✖ |
+| Action | Admin | Technician |
+|---|:---:|:---:|
+| View tickets, customers, devices; create tickets | ✔ | ✔ |
+| Update status, upload proof, edit a ticket | ✔ any ticket | ✔ only tickets assigned to them |
+| Change released / cancelled tickets | ✔ | ✖ |
+| View services | ✔ | ✔ |
+| Add, edit, delete services | ✔ | ✖ |
+| Delete tickets, customers, devices | ✔ | ✖ |
+| Approve, disable or delete accounts | ✔ | ✖ |
+| Reports, activity log, CSV export | ✔ | ✖ |
 
 ## Folder structure
 
@@ -79,7 +85,7 @@ csms_ws101/
 │   ├── functions.php      reusable helpers (validation, forms, logging, uploads, DB)
 │   ├── header.php / footer.php / auth_panel.php
 ├── pages/
-│   ├── login.php  register.php  logout.php  dashboard.php  profile.php  theme.php  activity.php
+│   ├── login.php  register.php  logout.php  dashboard.php  profile.php  theme.php  activity.php  reports.php
 │   ├── tickets/    index, form, view, delete, export, proofs (upload/remove), media (private file streaming)
 │   ├── customers/  index, form, view, delete
 │   ├── devices/    index, form, delete
@@ -90,7 +96,12 @@ csms_ws101/
 ├── logs/                  error.log, activity.log
 ├── database/csms_ws101.sql   upgrade_v2.sql
 ├── config/local.example.php  template for online hosting settings
-└── docs/TEST_CASES.md  DEPLOYMENT.md
+└── docs/
+    ├── MANUSCRIPT.md     project manuscript (final version)
+    ├── erd.svg / erd.png entity relationship diagram
+    ├── screenshots/      main pages
+    ├── TEST_CASES.md     test log (42 cases)
+    └── DEPLOYMENT.md     optional online hosting
 ```
 
 `form.php` in each module handles both **create** (no `?id`) and **edit** (`?id=5`).
@@ -126,3 +137,5 @@ csms_ws101/
 | Prepared statements | every query that uses input |
 | Output escaping | `e()` helper (wraps `htmlspecialchars`) |
 | Session security | `session_regenerate_id()` on login, `logout_user()` destroys the session, httponly cookie, CSRF tokens |
+| Comments on complex parts | short `//` comments above the key functions in `includes/functions.php`, `includes/auth.php`, `config/database.php`, and the login, register and ticket update logic |
+| ERD, table descriptions, screenshots | `docs/MANUSCRIPT.md`, `docs/erd.svg`, `docs/screenshots/` |

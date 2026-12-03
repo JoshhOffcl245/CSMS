@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../includes/auth.php';
 require_login();
 
+// One form for both actions: no ?id creates a customer, ?id=5 edits customer 5.
 $id = get_id();
 $isEdit = $id > 0;
 $errors = [];
@@ -59,7 +60,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Customers</a> / <?= $isEdit ? 'Edit' : 'New' ?></p>
+        <p class="eyebrow"><a href="index.php">Customers</a> <?= icon('chevron-right') ?> <?= $isEdit ? 'Edit' : 'New' ?></p>
         <h1><?= e($pageTitle) ?></h1>
     </div>
 </div>
@@ -69,10 +70,10 @@ require __DIR__ . '/../../includes/header.php';
     <?php if (!empty($errors['form'])): ?><div class="alert alert-error"><?= e($errors['form']) ?></div><?php endif; ?>
 
     <div class="form-grid">
-        <?= form_input('full_name', 'Full name', $data, $errors, 'text', 'maxlength="100"') ?>
+        <?= form_input('full_name', 'Full name', $data, $errors, 'text', 'maxlength="100" placeholder="e.g. Maria Santos" autocomplete="name"') ?>
         <?= form_input('phone', 'Mobile number', $data, $errors, 'tel', 'maxlength="13" placeholder="09171234567"') ?>
-        <?= form_input('email', 'Email (optional)', $data, $errors, 'email', 'maxlength="120"') ?>
-        <?= form_input('address', 'Address (optional)', $data, $errors, 'text', 'maxlength="255"') ?>
+        <?= form_input('email', 'Email (optional)', $data, $errors, 'email', 'maxlength="120" placeholder="name@example.com"') ?>
+        <?= form_input('address', 'Address (optional)', $data, $errors, 'text', 'maxlength="255" placeholder="Street, barangay, city"') ?>
     </div>
 
     <div class="form-actions">

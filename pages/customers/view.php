@@ -38,7 +38,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Customers</a> / Profile</p>
+        <p class="eyebrow"><a href="index.php">Customers</a> <?= icon('chevron-right') ?> Profile</p>
         <h1><?= e($customer['full_name']) ?></h1>
         <p class="muted">
             <span class="mono"><?= e($customer['phone']) ?></span>
@@ -47,28 +47,28 @@ require __DIR__ . '/../../includes/header.php';
         </p>
     </div>
     <div class="actions">
-        <a class="btn btn-ghost" href="form.php?id=<?= $id ?>">Edit</a>
         <?php if (is_admin()): ?>
-            <?= delete_button('delete.php', $id, 'Delete customer ' . $customer['full_name'] . '?') ?>
+            <?= delete_button('delete.php', $id, 'Delete customer ' . $customer['full_name'] . '? This cannot be undone.', false) ?>
         <?php endif; ?>
+        <a class="btn" href="form.php?id=<?= $id ?>"><?= icon('pencil') ?>Edit</a>
     </div>
 </div>
 
 <?php if (!empty($loadError)): ?><div class="alert alert-error"><?= e($loadError) ?></div><?php endif; ?>
 
 <section class="stat-grid stat-grid-3">
-    <div class="stat card"><span class="stat-label">Devices</span><strong class="stat-value"><?= count($devices) ?></strong></div>
-    <div class="stat card"><span class="stat-label">Tickets</span><strong class="stat-value"><?= count($tickets) ?></strong></div>
-    <div class="stat card"><span class="stat-label">Total paid</span><strong class="stat-value"><?= format_money($totalSpent) ?></strong></div>
+    <div class="stat card"><span class="stat-top"><span class="stat-label">Devices</span><span class="stat-icon"><?= icon('laptop') ?></span></span><strong class="stat-value"><?= count($devices) ?></strong></div>
+    <div class="stat card"><span class="stat-top"><span class="stat-label">Tickets</span><span class="stat-icon tone-warn"><?= icon('ticket') ?></span></span><strong class="stat-value"><?= count($tickets) ?></strong></div>
+    <div class="stat card"><span class="stat-top"><span class="stat-label">Total paid</span><span class="stat-icon tone-ok"><?= icon('cash') ?></span></span><strong class="stat-value"><?= format_money($totalSpent) ?></strong></div>
 </section>
 
 <section class="card">
     <div class="card-head">
         <h2>Devices</h2>
-        <a class="btn btn-sm btn-primary" href="<?= e(url('pages/devices/form.php?customer_id=' . $id)) ?>">+ Add device</a>
+        <a class="btn btn-sm" href="<?= e(url('pages/devices/form.php?customer_id=' . $id)) ?>"><?= icon('plus') ?>Add device</a>
     </div>
     <?php if (!$devices): ?>
-        <p class="empty">No devices registered for this customer.</p>
+        <?= empty_state('laptop', 'No devices yet', 'Register this customer’s laptop, phone or other unit to open a ticket.') ?>
     <?php else: ?>
         <div class="device-grid">
             <?php foreach ($devices as $d): ?>
@@ -77,7 +77,7 @@ require __DIR__ . '/../../includes/header.php';
                     <strong><?= e($d['brand'] . ' ' . $d['model']) ?></strong>
                     <small class="mono muted"><?= $d['serial_number'] ? 'S/N ' . e($d['serial_number']) : 'No serial' ?></small>
                     <small class="muted"><?= (int) $d['ticket_count'] ?> ticket(s)</small>
-                    <a class="btn btn-sm btn-ghost" href="<?= e(url('pages/tickets/form.php?device_id=' . $d['id'])) ?>">New ticket</a>
+                    <a class="btn btn-sm" href="<?= e(url('pages/tickets/form.php?device_id=' . $d['id'])) ?>"><?= icon('plus') ?>New ticket</a>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -85,12 +85,12 @@ require __DIR__ . '/../../includes/header.php';
 </section>
 
 <section class="card">
-    <h2>Service history</h2>
+    <div class="card-head"><h2>Service history<span class="sub">All repairs for this customer</span></h2></div>
     <?php if (!$tickets): ?>
-        <p class="empty">No repairs yet.</p>
+        <?= empty_state('clock', 'No repairs yet', 'Tickets for this customer’s devices will be listed here.') ?>
     <?php else: ?>
         <div class="table-wrap">
-            <table>
+            <table data-table>
                 <thead><tr><th>Ticket</th><th>Device</th><th>Service</th><th>Status</th><th>Received</th><th class="num">Cost</th></tr></thead>
                 <tbody>
                 <?php foreach ($tickets as $t): ?>
@@ -99,8 +99,8 @@ require __DIR__ . '/../../includes/header.php';
                         <td><?= e($t['brand'] . ' ' . $t['model']) ?></td>
                         <td><?= e($t['service_name']) ?></td>
                         <td><?= status_badge($t['status']) ?></td>
-                        <td><?= format_date($t['date_received']) ?></td>
-                        <td class="num"><?= format_money($t['total_cost']) ?></td>
+                        <td data-sort="<?= e($t['date_received']) ?>"><?= format_date($t['date_received']) ?></td>
+                        <td class="num" data-sort="<?= e($t['total_cost']) ?>"><?= format_money($t['total_cost']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

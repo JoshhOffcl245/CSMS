@@ -1,0 +1,4 @@
+config/local.php
+config/*.bak
+*.bak
+.claude/settings.local.json

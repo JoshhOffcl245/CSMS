@@ -69,57 +69,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'My profile';
-$activeNav = '';
+$activeNav = 'profile';
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><?= e(ROLES[$account['role']]) ?> · @<?= e($account['username']) ?></p>
         <h1>My profile</h1>
+        <p class="muted">Manage your personal details, photo and password.</p>
     </div>
 </div>
 
 <?php if (!empty($errors['form'])): ?><div class="alert alert-error"><?= e($errors['form']) ?></div><?php endif; ?>
 
-<div class="two-col">
-    <section class="card">
-        <h2>Details</h2>
-        <form method="post" novalidate class="form-stack">
+<section class="card profile-card">
+    <?= avatar($account, 'avatar avatar-lg') ?>
+    <div>
+        <h2><?= e($account['full_name']) ?></h2>
+        <p class="muted">@<?= e($account['username']) ?> · <?= e($account['email']) ?></p>
+        <p><span class="role role-<?= e($account['role']) ?>"><?= e(ROLES[$account['role']]) ?></span></p>
+    </div>
+</section>
+
+<div class="card form-card">
+    <form method="post" novalidate class="form-section">
+        <div class="form-section-head">
+            <h2>Personal details</h2>
+            <p>Your name appears on tickets and the progress log.</p>
+        </div>
+        <div class="form-stack">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="details">
-            <?= form_input('full_name', 'Full name', $data, $errors, 'text', 'maxlength="100"') ?>
-            <?= form_input('email', 'Email', $data, $errors, 'email', 'maxlength="120"') ?>
-            <button class="btn btn-primary" type="submit">Save details</button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2>Profile photo</h2>
-        <div class="photo-row">
-            <?= avatar($account, 'avatar avatar-lg') ?>
-            <form method="post" enctype="multipart/form-data" class="form-stack">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="photo">
-                <label class="field<?= isset($errors['photo']) ? ' is-invalid' : '' ?>">
-                    <span>JPG, PNG or WEBP · max 2 MB</span>
-                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
-                    <?= field_error($errors, 'photo') ?>
-                </label>
-                <button class="btn" type="submit">Upload photo</button>
-            </form>
+            <?= form_input('full_name', 'Full name', $data, $errors, 'text', 'maxlength="100" autocomplete="name"') ?>
+            <?= form_input('email', 'Email', $data, $errors, 'email', 'maxlength="120" autocomplete="email"') ?>
+            <div><button class="btn btn-primary" type="submit">Save details</button></div>
         </div>
-    </section>
+    </form>
 
-    <section class="card">
-        <h2>Change password</h2>
-        <form method="post" novalidate class="form-stack">
+    <form method="post" enctype="multipart/form-data" class="form-section">
+        <div class="form-section-head">
+            <h2>Profile photo</h2>
+            <p>JPG, PNG or WEBP, up to 2 MB.</p>
+        </div>
+        <div class="form-stack">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="photo">
+            <label class="field<?= isset($errors['photo']) ? ' is-invalid' : '' ?>">
+                <span>Choose an image</span>
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"<?= field_aria($errors, 'photo') ?>>
+                <?= field_error($errors, 'photo') ?>
+            </label>
+            <div><button class="btn" type="submit"><?= icon('upload') ?>Upload photo</button></div>
+        </div>
+    </form>
+
+    <form method="post" novalidate class="form-section">
+        <div class="form-section-head">
+            <h2>Change password</h2>
+            <p>Use at least 8 characters with letters and numbers.</p>
+        </div>
+        <div class="form-stack">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="password">
             <?= form_input('current_password', 'Current password', [], $errors, 'password', 'autocomplete="current-password"') ?>
             <?= form_input('new_password', 'New password', [], $errors, 'password', 'autocomplete="new-password"') ?>
             <?= form_input('confirm_password', 'Confirm new password', [], $errors, 'password', 'autocomplete="new-password"') ?>
-            <button class="btn" type="submit">Change password</button>
-        </form>
-    </section>
+            <div><button class="btn" type="submit">Change password</button></div>
+        </div>
+    </form>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

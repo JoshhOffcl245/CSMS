@@ -22,3 +22,91 @@
 [2026-11-30 21:41:52] joshua (technician) | Blocked edit of CS-261102-A1F3 | ::1
 [2026-11-30 21:42:12] joshua (technician) | Blocked edit of CS-261110-B72C | ::1
 [2026-11-30 21:50:21] rexter (technician) | Logged in | ::1
+[2026-12-03 10:12:28] admin (admin) | Logged in | ::1
+[2026-12-03 10:12:43] admin (admin) | Added customer #6 (Smoke Test Customer) | ::1
+[2026-12-03 10:12:43] admin (admin) | Deleted Customer #6 | ::1
+[2026-12-03 10:19:47] joshua (technician) | Logged in | ::1
+[2026-12-03 10:44:00] admin (admin) | Logged in | ::1
+[2026-12-03 10:44:00] joshua (technician) | Logged in | ::1
+[2026-12-03 10:44:05] joshua (technician) | Blocked from admin page /csms_ws101/pages/reports.php | ::1
+[2026-12-03 10:44:05] joshua (technician) | Blocked from admin page /csms_ws101/pages/users/index.php | ::1
+[2026-12-03 10:44:36] admin (admin) | Added customer #7 (Smoke Workflow) | ::1
+[2026-12-03 10:44:36] admin (admin) | Added device #8 (SmokeBrand Z1) | ::1
+[2026-12-03 10:44:37] admin (admin) | Created ticket CS-261203-E712 | ::1
+[2026-12-03 10:44:37] joshua (technician) | Blocked reassignment of CS-261203-E712 | ::1
+[2026-12-03 10:44:37] admin (admin) | Reassigned ticket CS-261203-E712 to Joshua Tamparong | ::1
+[2026-12-03 10:44:37] joshua (technician) | Updated ticket CS-261203-E712 to diagnosing | ::1
+[2026-12-03 10:44:38] joshua (technician) | Updated ticket CS-261203-E712 to in_repair | ::1
+[2026-12-03 10:44:38] admin (admin) | Deleted Ticket #8 | ::1
+[2026-12-03 10:44:38] admin (admin) | Deleted Device #8 | ::1
+[2026-12-03 10:44:38] admin (admin) | Deleted Customer #7 | ::1
+[2026-12-03 10:46:30] joshua (technician) | Logged out | ::1
+[2026-12-03 10:46:54] admin (admin) | Logged in | ::1
+[2026-12-03 11:15:18] admin (admin) | Logged out | ::1
+[2026-12-03 11:15:45] joshua (technician) | Logged in | ::1
+[2026-12-03 11:16:23] joshua (technician) | Uploaded a new profile photo | ::1
+[2026-12-03 11:16:45] joshua (technician) | Logged out | ::1
+[2026-12-03 11:16:51] joshua (technician) | Logged in | ::1
+[2026-12-03 11:17:00] joshua (technician) | Logged out | ::1
+[2026-12-03 11:17:37] joshua (technician) | Logged in | ::1
+[2026-12-03 11:18:00] joshua (technician) | Logged out | ::1
+[2026-12-03 17:58:47] admin (admin) | Logged in | ::1
+[2026-12-03 19:05:44] guest | Failed login for username "admin" | ::1
+[2026-12-03 19:05:47] admin (admin) | Logged in | ::1
+[2026-12-03 19:07:14] admin (admin) | Logged out | ::1
+[2026-12-03 19:07:19] joshua (technician) | Logged in | ::1
+[2026-12-03 19:29:27] joshua (technician) | Logged out | ::1
+[2026-12-03 19:30:49] admin (admin) | Logged in | ::1
+[2026-12-03 19:31:57] admin (admin) | Logged out | ::1
+[2026-12-03 19:32:05] admin (admin) | Logged in | ::1
+[2026-12-03 19:40:41] admin (admin) | Logged in | ::1
+[2026-12-03 20:13:02] guest | Failed login for username "admin" | ::1
+[2026-12-03 20:13:02] guest | Failed login for username "' OR '1'='1" | ::1
+[2026-12-03 20:13:03] admin (admin) | Logged in | ::1
+[2026-12-03 20:13:03] joshua (technician) | Logged in | ::1
+[2026-12-03 20:13:03] joshua (technician) | Blocked from admin page /csms_ws101/pages/users/index.php | ::1
+[2026-12-03 20:13:03] joshua (technician) | Blocked from admin page /csms_ws101/pages/reports.php | ::1
+[2026-12-03 20:13:03] joshua (technician) | Blocked from admin page /csms_ws101/pages/activity.php | ::1
+[2026-12-03 20:13:03] joshua (technician) | Blocked from admin page /csms_ws101/pages/services/form.php | ::1
+[2026-12-03 20:13:03] joshua (technician) | Blocked from admin page /csms_ws101/pages/tickets/export.php | ::1
+[2026-12-03 20:13:04] admin (admin) | Added customer #9 (<script>alert(1)</script>) | ::1
+[2026-12-03 20:13:05] admin (admin) | Deleted Customer #9 | ::1
+[2026-12-03 20:13:05] admin (admin) | Exported 2 tickets to CSV | ::1
+[2026-12-03 20:13:06] admin (admin) | Logged out | ::1
+[2026-12-03 20:13:07] rexter (technician) | Logged in | ::1
+[2026-12-03 20:13:07] rexter (technician) | Logged out | ::1
+[2026-12-03 20:15:35] guest | Failed login for username "admin" | ::1
+[2026-12-03 20:15:35] admin (admin) | Logged in | ::1
+[2026-12-03 20:15:36] joshua (technician) | Logged in | ::1
+[2026-12-03 20:15:36] joshua (technician) | Blocked from admin page /csms_ws101/pages/users/index.php | ::1
+[2026-12-03 20:18:55] guest | Failed login for username "admin" | ::1
+[2026-12-03 20:18:55] guest | Failed login for username "' OR '1'='1" | ::1
+[2026-12-03 20:18:55] admin (admin) | Logged in | ::1
+[2026-12-03 20:18:56] joshua (technician) | Logged in | ::1
+[2026-12-03 20:18:56] joshua (technician) | Blocked from admin page /csms_ws101/pages/users/index.php | ::1
+[2026-12-03 20:18:56] joshua (technician) | Blocked from admin page /csms_ws101/pages/reports.php | ::1
+[2026-12-03 20:18:56] joshua (technician) | Blocked from admin page /csms_ws101/pages/activity.php | ::1
+[2026-12-03 20:18:56] joshua (technician) | Blocked from admin page /csms_ws101/pages/services/form.php | ::1
+[2026-12-03 20:18:56] joshua (technician) | Blocked from admin page /csms_ws101/pages/tickets/export.php | ::1
+[2026-12-03 20:18:57] admin (admin) | Added customer #11 (<script>alert(1)</script>) | ::1
+[2026-12-03 20:18:57] admin (admin) | Deleted Customer #11 | ::1
+[2026-12-03 20:18:58] admin (admin) | Exported 2 tickets to CSV | ::1
+[2026-12-03 20:18:58] admin (admin) | Logged out | ::1
+[2026-12-03 20:18:59] rexter (technician) | Logged in | ::1
+[2026-12-03 20:18:59] rexter (technician) | Logged out | ::1
+[2026-12-03 20:24:46] admin (admin) | Logged in | ::1
+[2026-12-03 20:26:53] admin (admin) | Uploaded a new profile photo | ::1
+[2026-12-03 20:29:00] admin (admin) | Uploaded a new profile photo | ::1
+[2026-12-03 20:30:15] admin (admin) | Logged out | ::1
+[2026-12-03 20:30:20] rexter (technician) | Logged in | ::1
+[2026-12-03 20:30:32] rexter (technician) | Uploaded a new profile photo | ::1
+[2026-12-03 20:30:34] rexter (technician) | Updated own profile | ::1
+[2026-12-03 20:30:37] rexter (technician) | Logged out | ::1
+[2026-12-03 20:30:42] admin (admin) | Logged in | ::1
+[2026-12-03 20:38:15] admin (admin) | Logged in | ::1
+[2026-12-03 20:39:11] guest | Failed login for username "admin" | ::1
+[2026-12-03 20:39:11] admin (admin) | Logged in | ::1
+[2026-12-03 20:39:13] joshua (technician) | Logged in | ::1
+[2026-12-03 20:39:13] joshua (technician) | Blocked from admin page /csms_ws101/pages/users/index.php | ::1
+[2026-12-03 20:42:05] admin (admin) | Logged out | ::1
+[2026-12-03 20:42:32] admin (admin) | Logged in | ::1

@@ -1,7 +1,7 @@
-SET FOREIGN_KEY_CHECKS = 0;
-
-CREATE DATABASE IF NOT EXISTS csms_ws101_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS csms_ws101_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE csms_ws101_db;
+
+SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS login_attempts, ticket_proofs, ticket_notes, tickets, devices, services, customers, users;
 

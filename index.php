@@ -12,12 +12,11 @@ require __DIR__ . '/includes/header.php';
     <?php require __DIR__ . '/includes/auth_panel.php'; ?>
 
     <section class="auth-card card">
-        <p class="eyebrow">Repair shop service desk</p>
         <h1>Every repair, from counter to pickup.</h1>
         <p class="muted">CSMS keeps customers, devices and repair tickets in one place so your technicians always know what's next.</p>
         <div class="stack-actions">
-            <a class="btn btn-primary btn-block" href="<?= e(url('pages/login.php')) ?>">Log in</a>
-            <a class="btn btn-ghost btn-block" href="<?= e(url('pages/register.php')) ?>">Create a technician account</a>
+            <a class="btn btn-primary btn-block" href="<?= e(url('pages/login.php')) ?>">Log in <?= icon('arrow-right') ?></a>
+            <a class="btn btn-block" href="<?= e(url('pages/register.php')) ?>">Create a technician account</a>
         </div>
     </section>
 </div>

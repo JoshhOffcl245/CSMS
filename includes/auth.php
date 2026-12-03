@@ -1,10 +1,14 @@
 <?php
+// Included first by every page: loads the config and helpers, hides raw PHP errors,
+// starts the session and provides the login and role checks.
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/functions.php';
 
+// Never show raw errors or stack traces to users; they go to logs/error.log instead.
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
+// Last safety net: any error not caught by a try/catch is logged and a friendly page is shown.
 set_exception_handler(function (Throwable $e): void {
     log_error('Uncaught exception', $e);
     show_error_page('An unexpected error occurred. Please try again later.');
@@ -22,12 +26,14 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Permissions-Policy: geolocation=(), microphone=()');
 
+// Session cookie is httponly (JavaScript cannot read it) and SameSite=Lax.
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params(['path' => COOKIE_PATH, 'httponly' => true, 'secure' => IS_HTTPS, 'samesite' => 'Lax']);
     session_start();
 }
 
+// Log the user out after 30 minutes without activity.
 if (isset($_SESSION['user'])) {
     $idle = time() - ($_SESSION['last_seen'] ?? time());
     if ($idle > SESSION_IDLE_SECONDS) {
@@ -59,6 +65,8 @@ function is_admin(): bool
     return (current_user()['role'] ?? '') === 'admin';
 }
 
+// Put at the top of every protected page. Guests are sent to the login page.
+// The account is re-read from the database so a disabled or deleted user is signed out right away.
 function require_login(): void
 {
     if (!is_logged_in()) {
@@ -80,6 +88,7 @@ function require_login(): void
     $_SESSION['user']['full_name'] = $fresh['full_name'];
 }
 
+// Admin-only pages call this. Technicians are redirected to the dashboard and the attempt is logged.
 function require_admin(): void
 {
     require_login();
@@ -90,6 +99,7 @@ function require_admin(): void
     }
 }
 
+// A new session id is issued at login so an old or stolen session id cannot be reused (session fixation).
 function login_user(array $user): void
 {
     session_regenerate_id(true);
@@ -103,6 +113,7 @@ function login_user(array $user): void
     ];
 }
 
+// Clears the session data, expires the session cookie and destroys the session on the server.
 function logout_user(): void
 {
     $_SESSION = [];
@@ -115,6 +126,8 @@ function client_ip(): string
     return substr((string) ($_SERVER['REMOTE_ADDR'] ?? '-'), 0, 45);
 }
 
+// Brute-force protection: 5 failed logins for a username or IP within 15 minutes locks login.
+// Returns the minutes left on the lock, or 0 when login is allowed.
 function login_lock_minutes(string $username): int
 {
     $stmt = db()->prepare('SELECT COUNT(*) AS tries, MAX(attempted_at) AS last_try FROM login_attempts
@@ -139,6 +152,8 @@ function clear_failed_logins(string $username): void
         ->execute([$username, client_ip()]);
 }
 
+// Ticket permission: admins can change any ticket; technicians only tickets assigned to them
+// that are not yet released or cancelled.
 function can_work_on(array $ticket): bool
 {
     if (is_admin()) {

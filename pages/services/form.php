@@ -59,7 +59,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Services</a> / <?= $isEdit ? 'Edit' : 'New' ?></p>
+        <p class="eyebrow"><a href="index.php">Services</a> <?= icon('chevron-right') ?> <?= $isEdit ? 'Edit' : 'New' ?></p>
         <h1><?= e($pageTitle) ?></h1>
     </div>
 </div>
@@ -69,9 +69,9 @@ require __DIR__ . '/../../includes/header.php';
     <?php if (!empty($errors['form'])): ?><div class="alert alert-error"><?= e($errors['form']) ?></div><?php endif; ?>
 
     <div class="form-grid">
-        <?= form_input('service_name', 'Service name', $data, $errors, 'text', 'maxlength="100"') ?>
-        <?= form_input('base_price', 'Base price (₱)', $data, $errors, 'number', 'step="0.01" min="0"') ?>
-        <?= form_textarea('description', 'Description (optional)', $data, $errors, 'maxlength="255" rows="3"') ?>
+        <?= form_input('service_name', 'Service name', $data, $errors, 'text', 'maxlength="100" placeholder="e.g. Screen replacement"') ?>
+        <?= form_input('base_price', 'Base price (₱)', $data, $errors, 'number', 'step="0.01" min="0" placeholder="0.00" inputmode="decimal"') ?>
+        <?= form_textarea('description', 'Description (optional)', $data, $errors, 'maxlength="255" rows="3" placeholder="What the service includes"') ?>
         <label class="check field-wide"><input type="checkbox" name="is_active" <?= $data['is_active'] === '1' ? 'checked' : '' ?>> Active (available for new tickets)</label>
     </div>
 

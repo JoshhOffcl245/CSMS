@@ -68,7 +68,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Devices</a> / <?= $isEdit ? 'Edit' : 'New' ?></p>
+        <p class="eyebrow"><a href="index.php">Devices</a> <?= icon('chevron-right') ?> <?= $isEdit ? 'Edit' : 'New' ?></p>
         <h1><?= e($pageTitle) ?></h1>
     </div>
 </div>
@@ -82,7 +82,7 @@ require __DIR__ . '/../../includes/header.php';
         <?= form_select('device_type', 'Device type', array_combine(DEVICE_TYPES, DEVICE_TYPES), $data, $errors, 'Select a type') ?>
         <?= form_input('brand', 'Brand', $data, $errors, 'text', 'maxlength="50" placeholder="e.g. Acer"') ?>
         <?= form_input('model', 'Model', $data, $errors, 'text', 'maxlength="80" placeholder="e.g. Aspire 5"') ?>
-        <?= form_input('serial_number', 'Serial number (optional)', $data, $errors, 'text', 'maxlength="80"') ?>
+        <?= form_input('serial_number', 'Serial number (optional)', $data, $errors, 'text', 'maxlength="80" placeholder="Found on the label underneath"') ?>
     </div>
 
     <div class="form-actions">

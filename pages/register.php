@@ -38,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if (!$errors) {
+                // Passwords are stored only as a password_hash() result. New accounts are technicians
+                // and stay inactive (is_active = 0) until an admin approves them.
                 $stmt = db()->prepare('INSERT INTO users (full_name, username, email, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, 0)');
                 $stmt->execute([$data['full_name'], $data['username'], $data['email'], password_hash($password, PASSWORD_DEFAULT), 'technician']);
 
@@ -59,8 +61,8 @@ require __DIR__ . '/../includes/header.php';
     <?php require __DIR__ . '/../includes/auth_panel.php'; ?>
 
     <section class="auth-card card">
-        <p class="eyebrow">New technician</p>
         <h1>Create your account</h1>
+        <p class="muted">New technician accounts are activated after an admin approves them.</p>
 
         <?php if (!empty($errors['form'])): ?>
             <div class="alert alert-error"><?= e($errors['form']) ?></div>
@@ -68,10 +70,10 @@ require __DIR__ . '/../includes/header.php';
 
         <form method="post" novalidate class="form-stack">
             <?= csrf_field() ?>
-            <?= form_input('full_name', 'Full name', $data, $errors, 'text', 'maxlength="100" autofocus') ?>
-            <?= form_input('username', 'Username', $data, $errors, 'text', 'maxlength="30" autocomplete="username"') ?>
-            <?= form_input('email', 'Email', $data, $errors, 'email', 'maxlength="120"') ?>
-            <?= form_input('password', 'Password', [], $errors, 'password', 'autocomplete="new-password"') ?>
+            <?= form_input('full_name', 'Full name', $data, $errors, 'text', 'maxlength="100" placeholder="e.g. Juan Dela Cruz" autocomplete="name" autofocus') ?>
+            <?= form_input('username', 'Username', $data, $errors, 'text', 'maxlength="30" autocomplete="username" placeholder="4-30 letters, numbers or _"') ?>
+            <?= form_input('email', 'Email', $data, $errors, 'email', 'maxlength="120" placeholder="name@example.com" autocomplete="email"') ?>
+            <?= form_input('password', 'Password', [], $errors, 'password', 'autocomplete="new-password" placeholder="At least 8 characters, letters and numbers"') ?>
             <?= form_input('confirm_password', 'Confirm password', [], $errors, 'password', 'autocomplete="new-password"') ?>
             <button type="submit" class="btn btn-primary btn-block">Create account</button>
         </form>

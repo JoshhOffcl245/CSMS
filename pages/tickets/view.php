@@ -43,6 +43,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'claim
     redirect("pages/tickets/view.php?id=$id");
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'assign') {
+    verify_csrf();
+    if (!is_admin()) {
+        log_activity('Blocked reassignment of ' . $ticket['ticket_code']);
+        flash('error', 'Only an admin can reassign tickets.');
+        redirect("pages/tickets/view.php?id=$id");
+    }
+    $newTech = (int) ($_POST['technician_id'] ?? 0);
+    try {
+        $techName = null;
+        if ($newTech > 0) {
+            $stmt = db()->prepare("SELECT full_name FROM users WHERE id = ? AND role = 'technician' AND is_active = 1");
+            $stmt->execute([$newTech]);
+            $techName = $stmt->fetchColumn() ?: null;
+        }
+        if ($newTech > 0 && $techName === null) {
+            flash('error', 'Choose an active technician.');
+        } elseif ($newTech === (int) $ticket['technician_id']) {
+            flash('info', 'No change: the ticket already has that assignment.');
+        } else {
+            db()->prepare('UPDATE tickets SET technician_id = ? WHERE id = ?')->execute([$newTech ?: null, $id]);
+            db()->prepare('INSERT INTO ticket_notes (ticket_id, user_id, note) VALUES (?, ?, ?)')
+                ->execute([$id, current_user()['id'], $techName ? "Assigned to $techName." : 'Technician removed. Ticket is unassigned.']);
+            log_activity('Reassigned ticket ' . $ticket['ticket_code'] . ' to ' . ($techName ?? 'nobody'));
+            flash('success', $techName ? "Ticket assigned to $techName." : 'Ticket is now unassigned.');
+        }
+    } catch (PDOException $e) {
+        log_error('Reassigning ticket failed', $e);
+        flash('error', 'Could not change the technician. Please try again.');
+    }
+    redirect("pages/tickets/view.php?id=$id");
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     if (!$canWork) {
@@ -59,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors && !$statusChanged && $update['note'] === '') {
         $errors['note'] = 'Write a note or choose a new status.';
     }
+    // A ticket cannot become Ready for Pickup or Released until proof of the finished work is uploaded.
     if (!$errors && $statusChanged && in_array($update['status'], PROOF_REQUIRED_STATUSES, true) && proof_count($id) === 0) {
         $errors['status'] = 'Upload at least one photo or video of the finished work before marking it ' . TICKET_STATUSES[$update['status']] . '.';
     }
@@ -74,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo = db();
         try {
+            // Transaction: the status change and its log note are saved together, or neither is saved.
             $pdo->beginTransaction();
             if ($statusChanged) {
                 $pdo->prepare("UPDATE tickets SET status = ?, released_at = IF(? = 'released', NOW(), NULL) WHERE id = ?")
@@ -117,6 +152,18 @@ try {
     log_error('Loading ticket proofs failed', $e);
 }
 $needsProof = !$proofs && !in_array($ticket['status'], ['released', 'cancelled'], true);
+$nextStatus = next_status($ticket['status']);
+$nextBlocked = $nextStatus !== null && in_array($nextStatus, PROOF_REQUIRED_STATUSES, true) && !$proofs;
+$flowIndex = array_search($ticket['status'], STATUS_FLOW, true);
+
+$technicians = [];
+if (is_admin()) {
+    try {
+        $technicians = db()->query("SELECT id, full_name FROM users WHERE role = 'technician' AND is_active = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (PDOException $e) {
+        log_error('Loading technicians failed', $e);
+    }
+}
 
 $pageTitle = $ticket['ticket_code'];
 $activeNav = 'tickets';
@@ -124,16 +171,38 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <p class="eyebrow"><a href="index.php">Tickets</a> / Details</p>
-        <h1 class="mono"><?= e($ticket['ticket_code']) ?></h1>
+        <p class="eyebrow"><a href="index.php">Tickets</a> <?= icon('chevron-right') ?> Details</p>
+        <h1><?= e($ticket['ticket_code']) ?></h1>
+        <p class="muted"><?= e($ticket['customer_name']) ?> · <?= e($ticket['brand'] . ' ' . $ticket['model']) ?> · Received <?= format_date($ticket['date_received']) ?></p>
     </div>
-    <div class="actions">
-        <?php if ($canWork): ?><a class="btn btn-ghost" href="form.php?id=<?= $id ?>">Edit ticket</a><?php endif; ?>
+    <div class="actions no-print">
         <?php if (is_admin()): ?>
-            <?= delete_button('delete.php', $id, 'Delete ticket ' . $ticket['ticket_code'] . ' and its notes? This cannot be undone.') ?>
+            <?= delete_button('delete.php', $id, 'Delete ticket ' . $ticket['ticket_code'] . ' and its notes? This cannot be undone.', false) ?>
         <?php endif; ?>
+        <button type="button" class="btn" data-print><?= icon('printer') ?>Print job slip</button>
+        <?php if ($canWork): ?><a class="btn" href="form.php?id=<?= $id ?>"><?= icon('pencil') ?>Edit ticket</a><?php endif; ?>
     </div>
 </div>
+
+<div class="print-only print-head">
+    <strong>CSMS · Computer Service Desk</strong>
+    <span>Job order · printed <?= date('M j, Y g:i A') ?></span>
+</div>
+
+<?php if ($ticket['status'] === 'cancelled'): ?>
+    <div class="alert alert-error">This ticket was cancelled. See the progress log for the reason.</div>
+<?php else: ?>
+    <ol class="stepper card" aria-label="Repair progress">
+        <?php foreach (STATUS_FLOW as $i => $step): ?>
+            <?php $done = $i < $flowIndex || ($i === $flowIndex && $i === count(STATUS_FLOW) - 1); ?>
+            <?php $state = $done ? 'is-done' : ($i === $flowIndex ? 'is-current' : ''); ?>
+            <li class="step <?= $state ?>"<?= $i === $flowIndex ? ' aria-current="step"' : '' ?>>
+                <span class="step-dot"><?= $done ? icon('check') : $i + 1 ?></span>
+                <span class="step-label"><?= e(TICKET_STATUSES[$step]) ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+<?php endif; ?>
 
 <div class="two-col wide-left">
     <div class="stack">
@@ -153,7 +222,7 @@ require __DIR__ . '/../../includes/header.php';
             <div><dt>Device</dt><dd><?= e($ticket['device_type']) ?><?= $ticket['serial_number'] ? '<br><span class="mono small">S/N ' . e($ticket['serial_number']) . '</span>' : '' ?></dd></div>
             <div><dt>Service</dt><dd><?= e($ticket['service_name']) ?></dd></div>
             <div><dt>Technician</dt><dd><?= $ticket['technician_name'] ? e($ticket['technician_name']) : 'Unassigned' ?></dd></div>
-            <div><dt>Total cost</dt><dd class="mono"><?= format_money($ticket['total_cost']) ?></dd></div>
+            <div><dt>Total cost</dt><dd><?= format_money($ticket['total_cost']) ?></dd></div>
             <div><dt>Received</dt><dd><?= format_date($ticket['date_received']) ?></dd></div>
             <div><dt>Promised</dt><dd><?= format_date($ticket['due_date']) ?></dd></div>
             <?php if ($ticket['released_at']): ?>
@@ -162,9 +231,9 @@ require __DIR__ . '/../../includes/header.php';
         </dl>
     </section>
 
-    <section class="card proof-card" id="proof">
+    <section class="card proof-card no-print" id="proof">
         <div class="card-head">
-            <h2>Proof of completion</h2>
+            <h2>Proof of completion<span class="sub">Photos or videos of the finished repair</span></h2>
             <span class="proof-state <?= $proofs ? 'is-ok' : 'is-missing' ?>"><?= $proofs ? count($proofs) . ' file(s)' : 'Required' ?></span>
         </div>
 
@@ -187,11 +256,11 @@ require __DIR__ . '/../../includes/header.php';
                             <?php if ($proof['caption']): ?><span><?= e($proof['caption']) ?></span><?php endif; ?>
                             <small class="muted"><?= e($proof['full_name'] ?? 'Deleted user') ?> · <?= format_date($proof['created_at'], 'M j, g:i A') ?></small>
                             <?php if ($canWork && (is_admin() || (int) $proof['user_id'] === current_user()['id'])): ?>
-                                <form method="post" action="proofs.php?ticket=<?= $id ?>" class="inline" data-confirm="Remove this proof file?">
+                                <form method="post" action="proofs.php?ticket=<?= $id ?>" class="inline" data-confirm="Remove this proof file? This cannot be undone." data-confirm-action="Remove">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="proof_id" value="<?= (int) $proof['id'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-danger-ghost">Remove</button>
+                                    <button type="submit" class="btn btn-sm btn-danger-ghost"><?= icon('trash') ?>Remove</button>
                                 </form>
                             <?php endif; ?>
                         </figcaption>
@@ -199,7 +268,7 @@ require __DIR__ . '/../../includes/header.php';
                 <?php endforeach; ?>
             </div>
         <?php elseif (!$canWork): ?>
-            <p class="empty">No proof uploaded yet.</p>
+            <?= empty_state('camera', 'No proof uploaded yet', 'The assigned technician adds photos or videos once the repair is done.') ?>
         <?php endif; ?>
 
         <?php if ($canWork): ?>
@@ -207,6 +276,7 @@ require __DIR__ . '/../../includes/header.php';
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="upload">
                 <div class="drop-zone">
+                    <?= icon('upload') ?>
                     <input type="file" name="proofs[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple required data-max-files="<?= MAX_PROOFS_PER_UPLOAD ?>">
                     <span class="drop-zone-row">
                         <strong>Take or choose photos / videos</strong>
@@ -214,25 +284,62 @@ require __DIR__ . '/../../includes/header.php';
                     </span>
                     <small>Photos up to <?= format_bytes(proof_size_limit('photo')) ?> · Videos up to <?= format_bytes(proof_size_limit('video')) ?> · <?= MAX_PROOFS_PER_UPLOAD ?> files at a time</small>
                 </div>
-                <input type="text" name="caption" maxlength="200" placeholder="Caption (optional) e.g. New screen installed, display test passed">
+                <label class="field"><span>Caption (optional)</span>
+                    <input type="text" name="caption" maxlength="200" placeholder="e.g. New screen installed, display test passed">
+                </label>
                 <button type="submit" class="btn btn-primary"><?= icon('camera') ?> Upload proof</button>
             </form>
         <?php endif; ?>
     </section>
     </div>
 
+    <div class="stack">
+    <?php if (is_admin()): ?>
+    <section class="card no-print">
+        <div class="card-head"><h2>Assignment<span class="sub">Who is working on this repair</span></h2></div>
+        <form method="post" class="assign-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="assign">
+            <label class="sr-only" for="assign-tech">Technician</label>
+            <select id="assign-tech" name="technician_id">
+                <option value="0">Unassigned</option>
+                <?php foreach ($technicians as $techId => $techName): ?>
+                    <option value="<?= (int) $techId ?>" <?= (int) $ticket['technician_id'] === (int) $techId ? 'selected' : '' ?>><?= e($techName) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn">Assign</button>
+        </form>
+    </section>
+    <?php endif; ?>
+
     <section class="card">
-        <h2>Add update</h2>
+        <div class="card-head"><h2>Add update<span class="sub">Change status or leave a note</span></h2></div>
+        <?php if ($canWork && $nextStatus !== null): ?>
+            <div class="next-step no-print">
+                <?php if ($nextBlocked): ?>
+                    <p><?= icon('camera') ?><span>Upload proof of the finished repair before marking it <strong><?= e(TICKET_STATUSES[$nextStatus]) ?></strong>.</span></p>
+                    <a class="btn btn-block" href="#proof"><?= icon('upload') ?>Go to proof upload</a>
+                <?php else: ?>
+                    <form method="post"<?= $nextStatus === 'released' ? ' data-confirm="Mark ' . e($ticket['ticket_code']) . ' as Released? Do this once the customer has picked up the device. Technicians can no longer change released tickets." data-confirm-action="Mark as Released" data-confirm-tone="neutral"' : '' ?>>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="status" value="<?= e($nextStatus) ?>">
+                        <input type="hidden" name="note" value="">
+                        <button type="submit" class="btn btn-primary btn-block"><?= icon('arrow-right') ?>Mark as <?= e(TICKET_STATUSES[$nextStatus]) ?></button>
+                    </form>
+                <?php endif; ?>
+                <span class="divider-text">or post a detailed update</span>
+            </div>
+        <?php endif; ?>
         <?php if ($canWork): ?>
-            <form method="post" novalidate class="form-stack">
+            <form method="post" novalidate class="form-stack no-print">
                 <?= csrf_field() ?>
                 <?php if (!empty($errors['form'])): ?><div class="alert alert-error"><?= e($errors['form']) ?></div><?php endif; ?>
                 <?= form_select('status', 'Status', TICKET_STATUSES, $update, $errors) ?>
                 <?= form_textarea('note', 'Note (required when cancelling)', $update, $errors, 'maxlength="500" rows="3" placeholder="e.g. Replaced RAM, running stress test"') ?>
-                <button type="submit" class="btn btn-primary btn-block">Save update</button>
+                <button type="submit" class="btn btn-block"><?= icon('check') ?>Save update</button>
             </form>
         <?php else: ?>
-            <div class="locked-note">
+            <div class="locked-note no-print">
                 <?= icon('lock') ?>
                 <?php if (in_array($ticket['status'], ['released', 'cancelled'], true)): ?>
                     <p>This ticket is <strong><?= e(TICKET_STATUSES[$ticket['status']]) ?></strong> and locked. Only an admin can change it.</p>
@@ -251,7 +358,7 @@ require __DIR__ . '/../../includes/header.php';
 
         <h3 class="log-title">Progress log</h3>
         <?php if (!$notes): ?>
-            <p class="empty">No updates yet.</p>
+            <?= empty_state('clock', 'No updates yet', 'Status changes and notes will appear here.') ?>
         <?php else: ?>
             <ol class="timeline">
                 <?php foreach ($notes as $note): ?>
@@ -263,5 +370,11 @@ require __DIR__ . '/../../includes/header.php';
             </ol>
         <?php endif; ?>
     </section>
+    </div>
+</div>
+
+<div class="print-only print-sign">
+    <span>Customer signature</span>
+    <span>Technician signature</span>
 </div>
 <?php require __DIR__ . '/../../includes/footer.php'; ?>
